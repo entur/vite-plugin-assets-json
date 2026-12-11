@@ -12,7 +12,18 @@ on:
   schedule:
     - cron: '0 3 * * MON'
 
+permissions: {}
+
 jobs:
   code-scan:
     name: Code Scan
+    # Caller must grant the max of what any job in the reusable workflow requests,
+    # otherwise the run fails at startup (even for jobs that are skipped).
+    permissions:
+      actions: read
+      contents: write # upload-dependency-graph job (Gradle only, skipped here)
+      issues: write
+      packages: read
+      pull-requests: write
+      security-events: write
     uses: entur/gha-security/.github/workflows/code-scan.yml@v2
