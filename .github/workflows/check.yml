@@ -34,12 +34,16 @@ on:
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
 
+permissions: {}
+
 # A workflow run is made up of one or more jobs that can run sequentially or in parallel
 jobs:
   # This workflow contains a single job called "check"
   check:
     # The type of runner that the job will run on
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     # Steps represent a sequence of tasks that will be executed as part of the job
     steps:
@@ -48,6 +52,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0 # Checkout all branches and tags
+          persist-credentials: false
       - name: Set up Node.js
         uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
@@ -67,6 +72,7 @@ jobs:
     needs: check
     if: failure() && github.event.pull_request == null
     runs-on: ubuntu-latest
+    permissions: {} # uses the GH_TOKEN secret, not GITHUB_TOKEN
     steps:
       - uses: jayqi/failed-build-issue-action@20c082d7b8ad9e32464211b83fe07b1175164335 # v1
         with:
