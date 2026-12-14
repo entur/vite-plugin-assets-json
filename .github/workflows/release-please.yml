@@ -1,6 +1,6 @@
 name: Release Please
 
-# Controls when the workflow will run
+# npmjs trusted publisher is bound to this filename (release-please.yml). Rename it there too if you rename this file.
 on:
   push:
     branches:
@@ -9,46 +9,46 @@ on:
 permissions: {}
 
 jobs:
-  release-please:
+  release:
     permissions:
       contents: write
       pull-requests: write
-      id-token: write
+      issues: write
+    uses: entur/gha-meta/.github/workflows/release.yml@v1
+    with:
+      # Keep release-please-config.json (changelog sections) in use
+      release_type: manifest
+
+  build:
+    needs: release
+    if: ${{ needs.release.outputs.releases_created == 'true' }}
     runs-on: ubuntu-latest
-
-    # Steps represent a sequence of tasks that will be executed as part of the job
+    permissions:
+      contents: read
+    outputs:
+      artifact_name: ${{ steps.prepare-packages.outputs.artifact_name }}
     steps:
-      # https://github.com/googleapis/release-please-action/commit/16a9c90856f42705d54a6fda1823352bdc62cf38
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5
-        id: release
-        with:
-          # Use manifest-driven release configuration
-          # Config file: release-please-config.json
-          # Manifest file: .release-please-manifest.json
-          token: ${{ secrets.GITHUB_TOKEN }}
-
-      # The following steps run only when a release is created
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: ${{ steps.release.outputs.release_created }}
         with:
+          ref: ${{ needs.release.outputs.tag_name }}
           persist-credentials: false
-
-      - name: Setup Node.js environment
-        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        if: ${{ steps.release.outputs.release_created }}
+      - uses: jdx/mise-action@3277a0f272901982804abc53abd93520db809be4 # v5.4.0
         with:
-          node-version: 26.x
-          cache: 'npm'
-          registry-url: 'https://registry.npmjs.org'
+          cache: false
+      - run: npm ci
+      - run: npm run build
+      - id: prepare-packages
+        uses: entur/gha-npmjs/.github/actions/prepare-packages@v2
+        with:
+          release_type: manifest
+          package_manager: npm
 
-      - name: Install dependencies
-        if: ${{ steps.release.outputs.release_created }}
-        run: | # Install and link dependencies
-          npm ci
-      - name: Build
-        if: ${{ steps.release.outputs.release_created }}
-        run: |
-          npm run build
-      - name: Publish to npm
-        if: ${{ steps.release.outputs.release_created }}
-        run: npm publish --access public
+  # Only this job gets id-token: write. Never add it to build.
+  publish:
+    needs: build
+    permissions:
+      contents: read
+      id-token: write
+    uses: entur/gha-npmjs/.github/workflows/publish.yml@v2
+    with:
+      artifact_name: ${{ needs.build.outputs.artifact_name }}
