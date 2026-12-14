@@ -1,6 +1,5 @@
 name: Release Please
 
-# npmjs trusted publisher is bound to this filename (release-please.yml). Rename it there too if you rename this file.
 on:
   push:
     branches:
