@@ -17,11 +17,9 @@ permissions: {}
 jobs:
   code-scan:
     name: Code Scan
-    # Caller must grant the max of what any job in the reusable workflow requests,
-    # otherwise the run fails at startup (even for jobs that are skipped).
     permissions:
       actions: read
-      contents: write # upload-dependency-graph job (Gradle only, skipped here)
+      contents: write
       issues: write
       packages: read
       pull-requests: write

@@ -72,7 +72,6 @@ jobs:
     needs: check
     if: failure() && github.event.pull_request == null
     runs-on: ubuntu-latest
-    permissions: {} # uses the GH_TOKEN secret, not GITHUB_TOKEN
     steps:
       - uses: jayqi/failed-build-issue-action@20c082d7b8ad9e32464211b83fe07b1175164335 # v1
         with:

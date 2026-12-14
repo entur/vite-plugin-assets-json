@@ -11,9 +11,9 @@ permissions: {}
 jobs:
   release-please:
     permissions:
-      contents: write # release-please: tags and releases
-      pull-requests: write # release-please: release PR
-      id-token: write # npm trusted publishing (OIDC)
+      contents: write
+      pull-requests: write
+      id-token: write
     runs-on: ubuntu-latest
 
     # Steps represent a sequence of tasks that will be executed as part of the job
